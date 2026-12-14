@@ -1,23 +1,23 @@
 # Shadow Knight
 
-A small original 2D action-platformer prototype made with Godot 4.
+An original 2D dark-fantasy platformer prototype.
 
-## Features
-- Side-to-side movement and jumping
-- Short-range sword attack
-- A chasing enemy with health
-- Player health, damage feedback, and restart
-- A simple dark cave arena built from native Godot nodes (no external assets required)
+## Play in a browser
+The repository includes a browser-playable demo in `index.html`.
+Enable GitHub Pages with **Settings → Pages → Build and deployment → Source: GitHub Actions**. The game will then be published at:
 
-## Controls
-- A / D or Left / Right: Move
-- Space: Jump
-- J: Sword attack
-- R: Restart the level
+`https://mustafaadelece-boop.github.io/Shadow-Knight/`
 
-## Run
-1. Install Godot 4.x.
-2. Open the project folder in Godot.
-3. Run the project (F6/F5).
+The included workflow deploys the browser demo whenever `index.html` changes on the default branch.
 
-This is an early playable prototype, not a finished game. Art, animation, sound, levels, and additional enemies can be expanded in later versions.
+## Browser controls
+- A / D or Arrow keys: move
+- Space / W / Up: jump
+- J: sword slash
+- R: restart
+- On touch screens, use the on-screen buttons.
+
+## Godot project
+Open `project.godot` with Godot 4.x to run the native prototype. Main scene: `scenes/Main.tscn`.
+
+This is an early prototype. The browser build is a playable showcase, not yet a full-length game.
