@@ -132,15 +132,25 @@ func _on_boss_defeated() -> void:
 	message.text = "VICTORY — THE FORGOTTEN HOLLOW IS FREE. PRESS R TO PLAY AGAIN."
 
 func _on_player_died() -> void:
-	message.text = "THE LIGHT FADES — PRESS R TO RETURN"
+	message.text = "THE LIGHT FADES — PRESS R TO RESPAWN AT THE LAST SHRINE"
 	set_physics_process(false)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+		if player.health <= 0:
+			player.health = 5
+			player.global_position = checkpoint
+			player.velocity = Vector2.ZERO
+			player.invulnerable = 1.5
+			player.health_changed.emit(player.health)
+			set_physics_process(true)
+		else:
+			get_tree().reload_current_scene()
 
 func _physics_process(_delta: float) -> void:
 	if Input.is_action_just_pressed("ui_cancel"):
 		get_tree().paused = not get_tree().paused
-	if Input.is_key_pressed(KEY_R):
-		get_tree().reload_current_scene()
-	if victory:
+		if victory:
 		return
 	for i in relic_positions.size():
 		if relics_taken[i]:
@@ -149,8 +159,9 @@ func _physics_process(_delta: float) -> void:
 			relics_taken[i] = true
 			player.collect_relic()
 			_update_hud()
-	if player.global_position.x > 1740.0:
+	if player.global_position.x > 1740.0 and checkpoint.x < 1800.0:
 		checkpoint = Vector2(1880, 560)
+		message.text = "SHRINE LIT — YOUR NEXT RETURN IS HERE"
 	for foe in enemies:
 		if not is_instance_valid(foe):
 			continue
