@@ -93,6 +93,9 @@ func _build_player() -> void:
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	var touch_controls := CanvasLayer.new()
+	touch_controls.set_script(preload("res://scripts/mobile_controls.gd"))
+	add_child(touch_controls)
 	hud = Label.new()
 	hud.position = Vector2(24,20)
 	hud.add_theme_font_size_override("font_size", 20)
@@ -112,7 +115,7 @@ func _build_hud() -> void:
 
 func _update_hud() -> void:
 	hud.text = "SHADOW KNIGHT     ♥ %d     RELICS %d/%d" % [player.health, player.relics, relic_positions.size()]
-	message.text = "A/D MOVE • SPACE JUMP • J ATTACK • K DASH (2 RELICS) • DOUBLE JUMP (4)"
+	message.text = "MOVE  •  JUMP  •  ATTACK  •  DASH (2 RELICS)  •  DOUBLE JUMP (4)"
 	if is_instance_valid(boss):
 		boss_health_label.text = "ASHEN WARDEN   " + "◆".repeat(boss.health) + "◇".repeat(boss.max_health - boss.health)
 	else:
@@ -150,7 +153,7 @@ func _input(event: InputEvent) -> void:
 func _physics_process(_delta: float) -> void:
 	if Input.is_action_just_pressed("ui_cancel"):
 		get_tree().paused = not get_tree().paused
-		if victory:
+	if victory:
 		return
 	for i in relic_positions.size():
 		if relics_taken[i]:
