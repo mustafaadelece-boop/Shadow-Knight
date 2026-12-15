@@ -1,15 +1,19 @@
 extends Node2D
 const PlayerScript = preload("res://scripts/player.gd")
 const EnemyScript = preload("res://scripts/enemy.gd")
-const TILE := 64
+const BossScript = preload("res://scripts/boss.gd")
 var player: CharacterBody2D
 var hud: Label
 var message: Label
 var relic_positions := [Vector2(420, 440), Vector2(850, 350), Vector2(1320, 430), Vector2(1840, 340), Vector2(2320, 420)]
 var relics_taken: Array[bool] = []
 var enemies: Array[CharacterBody2D] = []
+var boss: CharacterBody2D
+var boss_health_label: Label
 var world_width := 2800.0
 var camera: Camera2D
+var checkpoint := Vector2(100, 560)
+var victory := false
 
 func _ready() -> void:
 	relics_taken.resize(relic_positions.size())
@@ -20,20 +24,24 @@ func _ready() -> void:
 	queue_redraw()
 
 func _build_level() -> void:
-	_add_platform(Vector2(0, 620), Vector2(620, 100))
-	_add_platform(Vector2(700, 620), Vector2(480, 100))
-	_add_platform(Vector2(1260, 620), Vector2(510, 100))
-	_add_platform(Vector2(1850, 620), Vector2(430, 100))
-	_add_platform(Vector2(2350, 620), Vector2(500, 100))
+	for item in [[Vector2(0,620),Vector2(620,100)],[Vector2(700,620),Vector2(480,100)],[Vector2(1260,620),Vector2(510,100)],[Vector2(1850,620),Vector2(430,100)],[Vector2(2350,620),Vector2(500,100)]]:
+		_add_platform(item[0], item[1])
 	for item in [[Vector2(230,510),Vector2(180,24)],[Vector2(530,440),Vector2(170,24)],[Vector2(850,500),Vector2(190,24)],[Vector2(1080,420),Vector2(160,24)],[Vector2(1430,500),Vector2(200,24)],[Vector2(1680,420),Vector2(180,24)],[Vector2(1990,500),Vector2(190,24)],[Vector2(2240,430),Vector2(180,24)]]:
 		_add_platform(item[0], item[1])
 	for x in [560.0, 1020.0, 1510.0, 2070.0]:
 		var foe := CharacterBody2D.new()
 		foe.set_script(EnemyScript)
 		foe.position = Vector2(x, 570)
-		foe.add_child(_capsule_collision(Vector2(0,-4), Vector2(22,30)))
+		foe.add_child(_collision(Vector2(0,-4), Vector2(22,30)))
 		add_child(foe)
 		enemies.append(foe)
+	boss = CharacterBody2D.new()
+	boss.set_script(BossScript)
+	boss.position = Vector2(2580, 550)
+	boss.add_child(_collision(Vector2(0,-10), Vector2(76,88)))
+	boss.health_changed.connect(_on_boss_health)
+	boss.defeated.connect(_on_boss_defeated)
+	add_child(boss)
 
 func _add_platform(pos: Vector2, size: Vector2) -> void:
 	var body := StaticBody2D.new()
@@ -56,7 +64,7 @@ func _add_platform(pos: Vector2, size: Vector2) -> void:
 	body.add_child(rim)
 	add_child(body)
 
-func _capsule_collision(pos: Vector2, size: Vector2) -> CollisionShape2D:
+func _collision(pos: Vector2, size: Vector2) -> CollisionShape2D:
 	var node := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
 	shape.size = size
@@ -67,8 +75,8 @@ func _capsule_collision(pos: Vector2, size: Vector2) -> CollisionShape2D:
 func _build_player() -> void:
 	player = CharacterBody2D.new()
 	player.set_script(PlayerScript)
-	player.position = Vector2(100, 560)
-	player.add_child(_capsule_collision(Vector2(0,0), Vector2(28,48)))
+	player.position = checkpoint
+	player.add_child(_collision(Vector2.ZERO, Vector2(28,48)))
 	player.health_changed.connect(_on_health)
 	player.died.connect(_on_player_died)
 	player.relic_collected.connect(_on_relics)
@@ -95,17 +103,33 @@ func _build_hud() -> void:
 	message.add_theme_font_size_override("font_size", 15)
 	message.add_theme_color_override("font_color", Color("#a4cbd1"))
 	layer.add_child(message)
+	boss_health_label = Label.new()
+	boss_health_label.position = Vector2(24, 94)
+	boss_health_label.add_theme_font_size_override("font_size", 17)
+	boss_health_label.add_theme_color_override("font_color", Color("#ffb38f"))
+	layer.add_child(boss_health_label)
 	_update_hud()
 
 func _update_hud() -> void:
 	hud.text = "SHADOW KNIGHT     ♥ %d     RELICS %d/%d" % [player.health, player.relics, relic_positions.size()]
-	message.text = "A/D MOVE  •  SPACE JUMP  •  J ATTACK  •  K DASH (2 RELICS)  •  DOUBLE JUMP (4)"
+	message.text = "A/D MOVE • SPACE JUMP • J ATTACK • K DASH (2 RELICS) • DOUBLE JUMP (4)"
+	if is_instance_valid(boss):
+		boss_health_label.text = "ASHEN WARDEN   " + "◆".repeat(boss.health) + "◇".repeat(boss.max_health - boss.health)
+	else:
+		boss_health_label.text = "THE WARDEN HAS FALLEN"
 
 func _on_health(_value: int) -> void:
 	_update_hud()
 
 func _on_relics(_value: int) -> void:
 	_update_hud()
+
+func _on_boss_health(_value: int) -> void:
+	_update_hud()
+
+func _on_boss_defeated() -> void:
+	victory = true
+	message.text = "VICTORY — THE FORGOTTEN HOLLOW IS FREE. PRESS R TO PLAY AGAIN."
 
 func _on_player_died() -> void:
 	message.text = "THE LIGHT FADES — PRESS R TO RETURN"
@@ -116,6 +140,8 @@ func _physics_process(_delta: float) -> void:
 		get_tree().paused = not get_tree().paused
 	if Input.is_key_pressed(KEY_R):
 		get_tree().reload_current_scene()
+	if victory:
+		return
 	for i in relic_positions.size():
 		if relics_taken[i]:
 			continue
@@ -123,12 +149,21 @@ func _physics_process(_delta: float) -> void:
 			relics_taken[i] = true
 			player.collect_relic()
 			_update_hud()
+	if player.global_position.x > 1740.0:
+		checkpoint = Vector2(1880, 560)
 	for foe in enemies:
 		if not is_instance_valid(foe):
 			continue
-		if player.can_attack() and player.global_position.distance_to(foe.global_position) < 92.0:
+		if player.can_attack() and absf(player.global_position.x - foe.global_position.x) < 92.0 and absf(player.global_position.y - foe.global_position.y) < 75.0:
 			foe.receive_hit()
 		elif player.global_position.distance_to(foe.global_position) < 42.0:
+			player.take_damage()
+	if is_instance_valid(boss):
+		var dx := boss.global_position.x - player.global_position.x
+		var dy := absf(boss.global_position.y - player.global_position.y)
+		if player.can_attack() and absf(dx) < 112.0 and dy < 105.0:
+			boss.receive_hit()
+		elif absf(dx) < 82.0 and dy < 100.0 and boss.attack_is_live():
 			player.take_damage()
 
 func _draw() -> void:
@@ -138,5 +173,5 @@ func _draw() -> void:
 		draw_circle(Vector2(x,y), 1.5, Color(0.45,0.85,0.82,0.22))
 	for i in relic_positions.size():
 		if i < relics_taken.size() and not relics_taken[i]:
-			var p := relic_positions[i]
+			var p: Vector2 = relic_positions[i]
 			draw_colored_polygon(PackedVector2Array([p+Vector2(0,-15),p+Vector2(10,0),p+Vector2(0,15),p+Vector2(-10,0)]), Color("#ffe6a4"))
