@@ -13,7 +13,7 @@
 const c=document.querySelector('#game'),ctx=c.getContext('2d'),W=1280,H=720,hpEl=document.querySelector('#hp'),ehpEl=document.querySelector('#enemyHp'),start=document.querySelector('#start'),end=document.querySelector('#end');
 let keys={},pressed={},state='start',last=0,cam=0,shake=0,particles=[];
 const platforms=[{x:0,y:640,w:1280,h:80},{x:250,y:500,w:230,h:22},{x:590,y:420,w:210,h:22},{x:900,y:510,w:220,h:22},{x:1040,y:350,w:170,h:20}];
-let p,e;
+let p={x:110,y:570,vx:0,vy:0,w:30,h:52,face:1,hp:5,ground:false,attack:0,attackCd:0,inv:0,anim:0},e={x:950,y:570,vx:0,vy:0,hp:3,face:-1,hit:0,ground:false};
 function reset(){p={x:110,y:570,vx:0,vy:0,w:30,h:52,face:1,hp:5,ground:false,attack:0,attackCd:0,inv:0,anim:0};e={x:950,y:570,vx:0,vy:0,hp:3,face:-1,hit:0};particles=[];cam=0;shake=0;state='play';end.classList.add('hidden');start.classList.add('hidden')}
 function keyDown(k){if(!keys[k])pressed[k]=true;keys[k]=true}function keyUp(k){keys[k]=false}
 addEventListener('keydown',ev=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(ev.key))ev.preventDefault();keyDown(ev.key.toLowerCase())});addEventListener('keyup',ev=>keyUp(ev.key.toLowerCase()));
@@ -38,11 +38,11 @@ ctx.save();ctx.translate(-cam*.18,0);for(let i=0;i<9;i++){let x=i*180-40;ctx.fil
 for(let i=0;i<35;i++){let x=((i*173-cam*.35)%1380+1380)%1380,y=100+(i*97)%440;circle(x,y,1.5+(i%3),'rgba(133,220,220,'+(.12+(i%4)*.07)+')')}
 ctx.save();ctx.translate(-cam+(Math.random()-.5)*shake,(Math.random()-.5)*shake);
 for(const q of platforms){rect(q.x,q.y,q.w,q.h,'#111a29');rect(q.x,q.y,q.w,5,'#6c9ca7');rect(q.x,q.y+7,q.w,q.h-7,'#26364a');for(let x=q.x+12;x<q.x+q.w-8;x+=34)line(x,q.y+12,x-8,q.y+q.h-4,'#34475b',2)}
-circle(p.x,p.y+26,23,'#05091088');ctx.save();ctx.translate(p.x,p.y);if(p.inv>0&&Math.floor(performance.now()/80)%2===0)ctx.globalAlpha=.4;
+if(p){circle(p.x,p.y+26,23,'#05091088');ctx.save();ctx.translate(p.x,p.y);if(p.inv>0&&Math.floor(performance.now()/80)%2===0)ctx.globalAlpha=.4;
 ctx.fillStyle='#d5e6e8';ctx.beginPath();ctx.moveTo(-13,-17);ctx.quadraticCurveTo(-23,5,-17,27);ctx.lineTo(0,18);ctx.lineTo(17,27);ctx.quadraticCurveTo(23,2,13,-17);ctx.closePath();ctx.fill();
 ctx.fillStyle='#172235';ctx.beginPath();ctx.moveTo(-15,-21);ctx.quadraticCurveTo(-21,-48,0,-49);ctx.quadraticCurveTo(21,-48,15,-21);ctx.closePath();ctx.fill();circle(5,-34,3,'#8cf2e8');circle(11,-34,2,'#8cf2e8');line(-7,20,-12,29,'#111a29',6);line(8,20,12,29,'#111a29',6);
-if(p.attack>0){ctx.strokeStyle='#aafaf0';ctx.lineWidth=6;ctx.beginPath();ctx.arc(p.face*15,-8,48,p.face>0?-1.05:2.1,p.face>0?.65:4.25);ctx.stroke();line(p.face*10,-8,p.face*61,-34,'#e4ffff',4)}ctx.restore();
-if(e.hp>0){circle(e.x,e.y+19,23,'#05091088');ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle=e.hit>0?'#ff9b9b':'#563c69';ctx.beginPath();ctx.moveTo(-19,-8);ctx.lineTo(-23,-31);ctx.lineTo(-7,-20);ctx.lineTo(8,-20);ctx.lineTo(23,-32);ctx.lineTo(18,-5);ctx.quadraticCurveTo(25,17,0,20);ctx.quadraticCurveTo(-24,17,-19,-8);ctx.fill();circle(-7,-8,3,'#ffd58b');circle(8,-8,3,'#ffd58b');ctx.restore()}
+if(p.attack>0){ctx.strokeStyle='#aafaf0';ctx.lineWidth=6;ctx.beginPath();ctx.arc(p.face*15,-8,48,p.face>0?-1.05:2.1,p.face>0?.65:4.25);ctx.stroke();line(p.face*10,-8,p.face*61,-34,'#e4ffff',4)}ctx.restore();}
+if(e&&e.hp>0){circle(e.x,e.y+19,23,'#05091088');ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle=e.hit>0?'#ff9b9b':'#563c69';ctx.beginPath();ctx.moveTo(-19,-8);ctx.lineTo(-23,-31);ctx.lineTo(-7,-20);ctx.lineTo(8,-20);ctx.lineTo(23,-32);ctx.lineTo(18,-5);ctx.quadraticCurveTo(25,17,0,20);ctx.quadraticCurveTo(-24,17,-19,-8);ctx.fill();circle(-7,-8,3,'#ffd58b');circle(8,-8,3,'#ffd58b');ctx.restore()}
 for(const z of particles){ctx.globalAlpha=Math.max(0,z.life);circle(z.x,z.y,3,z.col)}ctx.globalAlpha=1;ctx.restore();
 let v=ctx.createLinearGradient(0,450,0,720);v.addColorStop(0,'transparent');v.addColorStop(1,'#03070dcc');ctx.fillStyle=v;ctx.fillRect(0,450,W,270)}
 function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;update(dt);draw();pressed={};requestAnimationFrame(loop)}requestAnimationFrame(loop);
