@@ -185,11 +185,13 @@ func _physics_process(_delta: float) -> void:
 		elif player.global_position.distance_to(foe.global_position) < 42.0:
 			player.take_damage()
 	if is_instance_valid(boss):
+		boss.set_target_position(player.global_position)
 		var dx := boss.global_position.x - player.global_position.x
 		var dy := absf(boss.global_position.y - player.global_position.y)
-		if player.can_attack() and absf(dx) < 112.0 and dy < 105.0:
+		var player_is_in_front := dx * player.facing > 0.0
+		if player.can_attack() and player_is_in_front and absf(dx) < 112.0 and dy < 105.0:
 			boss.receive_hit()
-		elif absf(dx) < 82.0 and dy < 100.0 and boss.attack_is_live():
+		if boss.attack_hits_player(player.global_position):
 			player.take_damage()
 
 
