@@ -180,9 +180,12 @@ func _physics_process(_delta: float) -> void:
 	for foe in enemies:
 		if not is_instance_valid(foe):
 			continue
-		if player.can_attack() and absf(player.global_position.x - foe.global_position.x) < 92.0 and absf(player.global_position.y - foe.global_position.y) < 75.0:
+		foe.set_target_position(player.global_position)
+		var foe_dx := foe.global_position.x - player.global_position.x
+		var player_faces_foe := foe_dx * player.facing > 0.0
+		if player.can_attack() and player_faces_foe and absf(foe_dx) < 96.0 and absf(player.global_position.y - foe.global_position.y) < 78.0:
 			foe.receive_hit()
-		elif player.global_position.distance_to(foe.global_position) < 42.0:
+		if foe.attack_hits_player(player.global_position):
 			player.take_damage()
 	if is_instance_valid(boss):
 		boss.set_target_position(player.global_position)
