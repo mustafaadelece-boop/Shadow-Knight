@@ -23,6 +23,7 @@ func _add_action_button(root: Control, data: Dictionary) -> void:
 	button.text = str(data.label)
 	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size = Vector2(data.w, data.h)
+	button.size = Vector2(data.w, data.h)
 	button.add_theme_font_size_override("font_size", 17 if data.label.length() > 2 else 30)
 	button.add_theme_color_override("font_color", Color("#eafffa"))
 	button.add_theme_color_override("font_hover_color", Color("#ffffff"))
