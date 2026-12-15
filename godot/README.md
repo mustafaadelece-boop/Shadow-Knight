@@ -8,10 +8,14 @@ A native Godot 4 project, separate from the browser build in the repository root
 3. Press F6/F5 to run the main scene.
 
 ## Controls
-- A/D or arrows: move
-- Space/W: jump; double jump unlocks after four relics
-- J: sword attack
-- K/Shift: dash after two relics
+- Keyboard: A/D or arrows to move, Space/W to jump, J to attack, K/Shift to dash.
+- Touch: large on-screen movement, jump, attack and dash buttons are enabled for tablets and phones.
+- Double jump unlocks after four relics; dash unlocks after two.
+
+## Tablet-oriented rendering
+- 1600×900 logical landscape viewport with `canvas_items` scaling and `expand` aspect handling.
+- 60 FPS cap for a stable baseline; the game scales to the device display.
+- Compatibility renderer (OpenGL) is retained for broader device support. This build uses 2D effects, not hardware ray tracing.
 - R: restart; after defeat, respawn at the last shrine
 - Esc: pause/unpause
 
